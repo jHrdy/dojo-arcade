@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BURGER_GRAVITY,
   MAX_CHARGE_SEC,
   MAX_THROW_SPEED,
   MIN_THROW_SPEED,
@@ -51,5 +52,16 @@ describe('burger-shot physics & rules', () => {
     const res = resolveProjectileClashes([p1, p2]);
     expect(res.clashes).toHaveLength(0);
     expect(res.remaining).toHaveLength(2);
+  });
+
+  it('lands high-angle full-charge lobs cleanly inside the 960px arena', () => {
+    const angle = (-70 * Math.PI) / 180;
+    const speed = computeThrowSpeed(MAX_CHARGE_SEC);
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    const flightTime = (-2 * vy) / BURGER_GRAVITY;
+    const landX = 180 + vx * flightTime;
+    expect(landX).toBeGreaterThan(500);
+    expect(landX).toBeLessThan(940);
   });
 });

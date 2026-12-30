@@ -449,14 +449,14 @@ export const burgerShotGame: GameModule = {
             const pieces = splitChickenBurger(p, () => nextProjId++);
             spawnedSplits.push(...pieces);
             ctx.audio.play('slice');
-            fx.spawnBurst(p.x, p.y, '#fde047', 12, 190, 260);
-            fx.spawnText(p.x, p.y - 16, '🍗 SPLIT!', '#fde047', 15);
+            fx.spawnBurst(p.x, Math.max(76, p.y), '#fde047', 12, 190, 260);
+            fx.spawnText(p.x, Math.max(92, p.y - 16), '🍗 SPLIT!', '#fde047', 15);
             projectiles.splice(i, 1);
             continue;
           }
 
-          // Out of bounds horizontally
-          if (p.x < -40 || p.x > LOGICAL_WIDTH + 40 || p.y > LOGICAL_HEIGHT + 60) {
+          // Out of bounds horizontally (wide margin so wind can curve high lobs back in)
+          if (p.x < -160 || p.x > LOGICAL_WIDTH + 160 || p.y > LOGICAL_HEIGHT + 60) {
             projectiles.splice(i, 1);
             continue;
           }
@@ -730,9 +730,27 @@ export const burgerShotGame: GameModule = {
           );
         }
 
-        // Projectiles
+        // Projectiles + top-of-screen offscreen altitude markers
         for (const p of projectiles) {
-          drawBurgerProjectile(g, p);
+          if (p.y < 68 && p.x >= 14 && p.x <= LOGICAL_WIDTH - 14) {
+            const markerColor =
+              p.kind === 'beef' ? '#f43f5e' : p.kind === 'chicken' ? '#38bdf8' : '#fbbf24';
+            g.save();
+            g.fillStyle = markerColor;
+            g.beginPath();
+            g.moveTo(p.x, 71);
+            g.lineTo(p.x - 7, 82);
+            g.lineTo(p.x + 7, 82);
+            g.closePath();
+            g.fill();
+            g.font = '800 10px monospace';
+            g.textAlign = 'center';
+            g.fillStyle = '#f8fafc';
+            g.fillText(`${Math.round(68 - p.y)}`, p.x, 93);
+            g.restore();
+          } else {
+            drawBurgerProjectile(g, p);
+          }
         }
 
         // Top HUD

@@ -3,10 +3,10 @@ import type { SeededRNG } from '../../core/daily';
 import type { Lang, LocalizedText } from '../../core/i18n';
 import type { GameMode, RankGrade } from '../../core/types';
 
-export const BURGER_GRAVITY = 560;
+export const BURGER_GRAVITY = 720;
 export const MAX_CHARGE_SEC = 1.05;
-export const MIN_THROW_SPEED = 320;
-export const MAX_THROW_SPEED = 860;
+export const MIN_THROW_SPEED = 290;
+export const MAX_THROW_SPEED = 780;
 export const PLAYER_MAX_HP = 100;
 export const THROW_COOLDOWN_SEC = 0.42;
 
