@@ -18,6 +18,8 @@ export class InputManager {
   pointerDown = false;
   pointerJustDown = false;
   trail: PointerPoint[] = [];
+  analogX = 0;
+  analogY = 0;
 
   constructor(
     toLogical?: (clientX: number, clientY: number) => { x: number; y: number },
@@ -43,6 +45,8 @@ export class InputManager {
       this.virtualDown.clear();
       this.virtualJustPressed.clear();
       this.pointerDown = false;
+      this.analogX = 0;
+      this.analogY = 0;
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -93,6 +97,11 @@ export class InputManager {
         window.removeEventListener('pointercancel', onUp);
       });
     }
+  }
+
+  setAnalog(x: number, y: number): void {
+    this.analogX = Math.max(-1, Math.min(1, x));
+    this.analogY = Math.max(-1, Math.min(1, y));
   }
 
   setVirtualKey(code: string, pressed: boolean): void {

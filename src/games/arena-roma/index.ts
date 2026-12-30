@@ -95,8 +95,8 @@ export const arenaRomaGame: GameModule = {
         en: 'W A S D (or arrows) move • Mouse aim • Left Click / J gladius slash • Right Click / K throw pilum • Space / Shift Shield Bash'
       },
       mobile: {
-        cs: 'Vlevo směrové šipky, vpravo Sek, Oštep a Štít (míří automaticky na nejbližšího soupeře).',
-        en: 'Direction pad on left; Slash, Javelin, and Shield Bash on right (auto-aims nearest enemy).'
+        cs: 'Vlevo analogový joystick (360° pohyb), vpravo Sek, Oštep a Štít (automaticky míří na nejbližšího soupeře).',
+        en: 'Left 360° analog joystick; right Slash, Javelin, and Shield Bash (auto-aims nearest enemy).'
       }
     },
     howToPlay: [
@@ -138,17 +138,19 @@ export const arenaRomaGame: GameModule = {
       ctx.container,
       input,
       ctx.lang,
+      [],
       [
-        { label: { cs: '◀', en: '◀' }, code: 'ArrowLeft' },
-        { label: { cs: '▲', en: '▲' }, code: 'ArrowUp' },
-        { label: { cs: '▼', en: '▼' }, code: 'ArrowDown' },
-        { label: { cs: '▶', en: '▶' }, code: 'ArrowRight' }
+        { label: { cs: '⚔️ Sek', en: '⚔️ Slash' }, code: 'KeyJ' },
+        { label: { cs: '🔱 Oštep', en: '🔱 Spear' }, code: 'KeyK' },
+        { label: { cs: '🛡️ Štít', en: '🛡️ Bash' }, code: 'Space', accent: true }
       ],
-      [
-        { label: { cs: '⚔️', en: '⚔️' }, code: 'KeyJ' },
-        { label: { cs: '🔱', en: '🔱' }, code: 'KeyK' },
-        { label: { cs: '🛡️', en: '🛡️' }, code: 'Space', accent: true }
-      ]
+      {
+        leftMode: 'joystick',
+        hint: {
+          cs: 'Táhni levý joystick do libovolného směru • Gladiátor automaticky míří na nejbližšího nepřítele',
+          en: 'Drag left joystick in any direction • Gladiator auto-aims nearest enemy'
+        }
+      }
     );
 
     const config =
@@ -197,6 +199,7 @@ export const arenaRomaGame: GameModule = {
 
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
     const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
       const pt = canvasHandle.toLogical(e.clientX, e.clientY);
       aimX = pt.x;
       aimY = pt.y;
@@ -422,14 +425,14 @@ export const arenaRomaGame: GameModule = {
           px += bashVx * dt;
           py += bashVy * dt;
         } else {
-          let mx = 0;
-          let my = 0;
+          let mx = input.analogX;
+          let my = input.analogY;
           if (input.isAnyDown(['KeyA', 'ArrowLeft'])) mx -= 1;
           if (input.isAnyDown(['KeyD', 'ArrowRight'])) mx += 1;
           if (input.isAnyDown(['KeyW', 'ArrowUp'])) my -= 1;
           if (input.isAnyDown(['KeyS', 'ArrowDown'])) my += 1;
           if (mx !== 0 || my !== 0) {
-            const len = Math.hypot(mx, my);
+            const len = Math.max(1, Math.hypot(mx, my));
             const spd = (turboTimer > 0 ? 295 : 225) * (slowTimer > 0 ? 0.52 : 1);
             px += (mx / len) * spd * dt;
             py += (my / len) * spd * dt;

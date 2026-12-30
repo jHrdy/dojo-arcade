@@ -123,14 +123,41 @@ export const vespaPizzaGame: GameModule = {
       input,
       ctx.lang,
       [
-        { label: { cs: '▲', en: '▲' }, code: 'ArrowUp' },
-        { label: { cs: '▼', en: '▼' }, code: 'ArrowDown' }
+        { label: { cs: '▲ Pruh', en: '▲ Lane' }, code: 'ArrowUp' },
+        { label: { cs: '▼ Pruh', en: '▼ Lane' }, code: 'ArrowDown' }
       ],
       [
         { label: { cs: '🍕 Hod', en: '🍕 Toss' }, code: 'Space', accent: true },
-        { label: { cs: 'Wheelie', en: 'Wheelie' }, code: 'ShiftLeft' }
-      ]
+        { label: { cs: '⚡ Wheelie', en: '⚡ Wheelie' }, code: 'ShiftLeft' }
+      ],
+      {
+        leftMode: 'dpad-ud',
+        hint: {
+          cs: 'Táhni prstem nahoru/dolů na silnici nebo použij ▲ ▼ • 🍕 hází pizzu',
+          en: 'Swipe up/down on road or use ▲ ▼ • 🍕 tosses pizza'
+        }
+      }
     );
+
+    let swipeStartY: number | null = null;
+    const onSwipeDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') swipeStartY = e.clientY;
+    };
+    const onSwipeMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch' || swipeStartY === null) return;
+      const dy = e.clientY - swipeStartY;
+      if (Math.abs(dy) >= 28) {
+        lane = Math.max(0, Math.min(2, lane + (dy > 0 ? 1 : -1)));
+        ctx.audio.play('uiClick');
+        swipeStartY = e.clientY;
+      }
+    };
+    const onSwipeUp = () => {
+      swipeStartY = null;
+    };
+    canvasHandle.canvas.addEventListener('pointerdown', onSwipeDown);
+    canvasHandle.canvas.addEventListener('pointermove', onSwipeMove);
+    window.addEventListener('pointerup', onSwipeUp);
 
     const config =
       ctx.mode === 'daily'
@@ -561,6 +588,9 @@ export const vespaPizzaGame: GameModule = {
     return {
       destroy() {
         loop.stop();
+        canvasHandle.canvas.removeEventListener('pointerdown', onSwipeDown);
+        canvasHandle.canvas.removeEventListener('pointermove', onSwipeMove);
+        window.removeEventListener('pointerup', onSwipeUp);
         input.destroy();
         touchOverlay.destroy();
         canvasHandle.destroy();

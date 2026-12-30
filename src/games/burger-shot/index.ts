@@ -66,8 +66,8 @@ export const burgerShotGame: GameModule = {
         en: 'A / D (or ←/→) move along hills • Mouse aim • Hold Left Click = Beef Burger • Hold Right Click = Chicken Burger'
       },
       mobile: {
-        cs: 'Šipky vlevo dole = pohyb • Přepni typ burgeru nahoře a drž/pusť prst na obrazovce pro hod.',
-        en: 'Bottom-left arrows to move • Toggle burger type above, then press & release on screen to aim and throw.'
+        cs: 'Vlevo tahací D-pad (◀ ▶) • Klepnutím na obrazovku zamíř • Vpravo podrž 🥩 Hovězí nebo 🍗 Kuřecí (tahem nahoru/dolů dolaď úhel) a pusť!',
+        en: 'Left slide D-pad (◀ ▶) • Tap screen to set aim • Right hold 🥩 Beef or 🍗 Chicken (slide up/down to adjust angle) and release!'
       }
     },
     howToPlay: [
@@ -146,15 +146,56 @@ export const burgerShotGame: GameModule = {
     const input = new InputManager();
     const fx = new EffectsManager();
 
+    let touchHoldBaseAimY = 240;
+
+    const startButtonCharge = (ammo: 'beef' | 'chicken') => {
+      if (finished || loop.isPaused()) return;
+      touchAmmo = ammo;
+      syncPills();
+      chargingAmmo = ammo;
+      chargeSec = 0;
+      touchHoldBaseAimY = aimY;
+    };
+
+    const adjustAimFromButtonSlide = (_dx: number, dy: number) => {
+      if (!chargingAmmo) return;
+      aimY = Math.max(40, Math.min(440, touchHoldBaseAimY + dy * 2.2));
+    };
+
+    const releaseButtonCharge = () => {
+      if (!chargingAmmo) return;
+      launchPlayerBurger();
+    };
+
     const touchOverlay = createTouchOverlay(
       ctx.container,
       input,
       ctx.lang,
+      [],
       [
-        { label: { cs: '◀', en: '◀' }, code: 'ArrowLeft' },
-        { label: { cs: '▶', en: '▶' }, code: 'ArrowRight' }
+        {
+          label: { cs: '🥩 Hovězí', en: '🥩 Beef' },
+          code: 'KeyJ',
+          accent: true,
+          onHoldStart: () => startButtonCharge('beef'),
+          onHoldMove: adjustAimFromButtonSlide,
+          onHoldEnd: releaseButtonCharge
+        },
+        {
+          label: { cs: '🍗 Kuřecí', en: '🍗 Chicken' },
+          code: 'KeyK',
+          onHoldStart: () => startButtonCharge('chicken'),
+          onHoldMove: adjustAimFromButtonSlide,
+          onHoldEnd: releaseButtonCharge
+        }
       ],
-      []
+      {
+        leftMode: 'dpad-lr',
+        hint: {
+          cs: 'Klepni na arénu pro zamíření • Podrž 🥩 / 🍗 pro sílu hodu (tah nahoru/dolů mění úhel)',
+          en: 'Tap arena to aim • Hold 🥩 / 🍗 to charge throw (slide up/down adjusts angle)'
+        }
+      }
     );
 
     let endlessWave = 0;
@@ -185,6 +226,7 @@ export const burgerShotGame: GameModule = {
     let aimX = 640;
     let aimY = 240;
     let chargingAmmo: 'beef' | 'chicken' | null = null;
+    let chargingFromCanvas = false;
     let chargeSec = 0;
 
     let projectiles: BurgerProjectile[] = [];
@@ -244,15 +286,18 @@ export const burgerShotGame: GameModule = {
 
       if (e.pointerType === 'touch') {
         chargingAmmo = touchAmmo;
+        chargingFromCanvas = true;
         chargeSec = 0;
         return;
       }
 
       if (e.button === 0) {
         chargingAmmo = 'beef';
+        chargingFromCanvas = true;
         chargeSec = 0;
       } else if (e.button === 2) {
         chargingAmmo = 'chicken';
+        chargingFromCanvas = true;
         chargeSec = 0;
       }
     };
@@ -261,6 +306,7 @@ export const burgerShotGame: GameModule = {
       if (!chargingAmmo || finished || loop.isPaused()) return;
       if (playerCooldown > 0) {
         chargingAmmo = null;
+        chargingFromCanvas = false;
         chargeSec = 0;
         return;
       }
@@ -277,11 +323,12 @@ export const burgerShotGame: GameModule = {
       ctx.audio.play('pop');
       playerCooldown = THROW_COOLDOWN_SEC;
       chargingAmmo = null;
+      chargingFromCanvas = false;
       chargeSec = 0;
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (!chargingAmmo) return;
+      if (!chargingAmmo || !chargingFromCanvas) return;
       if (e.pointerType !== 'touch') {
         if (chargingAmmo === 'beef' && e.button !== 0) return;
         if (chargingAmmo === 'chicken' && e.button !== 2) return;

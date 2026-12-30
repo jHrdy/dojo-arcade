@@ -110,11 +110,15 @@ export const mercatoPesceGame: GameModule = {
       ctx.container,
       input,
       ctx.lang,
-      [
-        { label: { cs: '◀', en: '◀' }, code: 'ArrowLeft' },
-        { label: { cs: '▶', en: '▶' }, code: 'ArrowRight' }
-      ],
-      []
+      [],
+      [],
+      {
+        leftMode: 'dpad-lr',
+        hint: {
+          cs: 'Táhni prstem přímo po obrazovce nebo posouvej ◀ ▶ pro pohyb koše',
+          en: 'Drag finger directly on screen or slide ◀ ▶ to move your basket'
+        }
+      }
     );
 
     const config =
@@ -143,14 +147,15 @@ export const mercatoPesceGame: GameModule = {
     let order: MarketOrder = generateMarketOrder(ctx.rng, config.orderSize);
     let catches: TossedCatch[] = [];
 
-    const onPointerMove = (e: PointerEvent) => {
+    const onPointerControl = (e: PointerEvent) => {
       const pt = canvasHandle.toLogical(e.clientX, e.clientY);
       if (pt.y > 70) {
         useMouseFollow = true;
         basketX = Math.max(60, Math.min(LOGICAL_WIDTH - 60, pt.x));
       }
     };
-    canvasHandle.canvas.addEventListener('pointermove', onPointerMove);
+    canvasHandle.canvas.addEventListener('pointerdown', onPointerControl);
+    canvasHandle.canvas.addEventListener('pointermove', onPointerControl);
 
     const resetRun = () => {
       basketX = LOGICAL_WIDTH / 2;
@@ -485,7 +490,8 @@ export const mercatoPesceGame: GameModule = {
     return {
       destroy() {
         loop.stop();
-        canvasHandle.canvas.removeEventListener('pointermove', onPointerMove);
+        canvasHandle.canvas.removeEventListener('pointerdown', onPointerControl);
+        canvasHandle.canvas.removeEventListener('pointermove', onPointerControl);
         input.destroy();
         touchOverlay.destroy();
         canvasHandle.destroy();

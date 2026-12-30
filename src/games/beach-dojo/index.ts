@@ -217,16 +217,14 @@ export const beachDojoGame: GameModule = {
       ctx.container,
       input,
       ctx.lang,
+      [],
       [
-        { label: { cs: '◀', en: '◀' }, code: 'ArrowLeft' },
-        { label: { cs: '▶', en: '▶' }, code: 'ArrowRight' },
-        { label: { cs: 'Skok', en: 'Jump' }, code: 'KeyW' }
+        { label: { cs: '⬆ Skok', en: '⬆ Jump' }, code: 'KeyW' },
+        { label: { cs: '💥 Smeč', en: '💥 Smash' }, code: 'Space', accent: true },
+        { label: { cs: '💨 Dash', en: '💨 Dash' }, code: 'ShiftLeft' },
+        { label: { cs: '🛡️ Parry', en: '🛡️ Parry' }, code: 'KeyL' }
       ],
-      [
-        { label: { cs: 'Smeč', en: 'Smash' }, code: 'Space', accent: true },
-        { label: { cs: 'Dash', en: 'Dash' }, code: 'ShiftLeft' },
-        { label: { cs: 'Parry', en: 'Parry' }, code: 'KeyL' }
-      ]
+      { leftMode: 'dpad-lr' }
     );
 
     const stage: BeachStage = (() => {

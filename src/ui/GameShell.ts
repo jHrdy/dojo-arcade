@@ -114,7 +114,18 @@ export function mountGameShell(opts: GameShellOptions): () => void {
     syncMuteBtn();
   });
 
-  right.append(helpBtn, restartBtn, muteBtn);
+  const padToggleBtn = document.createElement('button');
+  padToggleBtn.type = 'button';
+  padToggleBtn.className = 'pill-btn';
+  padToggleBtn.title = lang === 'cs' ? 'Dotykový ovladač' : 'Touch Gamepad';
+  padToggleBtn.textContent = '📱';
+  padToggleBtn.addEventListener('click', () => {
+    opts.audio.play('uiClick');
+    const active = shell.classList.toggle('force-touch-controls');
+    padToggleBtn.classList.toggle('active', active);
+  });
+
+  right.append(padToggleBtn, helpBtn, restartBtn, muteBtn);
   topbar.append(left, right);
 
   const stage = document.createElement('main');

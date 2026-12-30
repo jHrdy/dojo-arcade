@@ -106,16 +106,14 @@ export const oneHitDojoGame: GameModule = {
       ctx.container,
       input,
       ctx.lang,
+      [],
       [
-        { label: { cs: '◀', en: '◀' }, code: 'ArrowLeft' },
-        { label: { cs: '▶', en: '▶' }, code: 'ArrowRight' }
+        { label: { cs: '⚔️ Sek', en: '⚔️ Light' }, code: 'KeyJ' },
+        { label: { cs: '💥 Výpad', en: '💥 Heavy' }, code: 'KeyK', accent: true },
+        { label: { cs: '🛡️ Parry', en: '🛡️ Parry' }, code: 'KeyL' },
+        { label: { cs: '💨 Úskok', en: '💨 Dash' }, code: 'ShiftLeft' }
       ],
-      [
-        { label: { cs: 'Sek', en: 'Light' }, code: 'KeyJ' },
-        { label: { cs: 'Výpad', en: 'Heavy' }, code: 'KeyK', accent: true },
-        { label: { cs: 'Parry', en: 'Parry' }, code: 'KeyL' },
-        { label: { cs: 'Úskok', en: 'Dash' }, code: 'ShiftLeft' }
-      ]
+      { leftMode: 'dpad-lr' }
     );
 
     const gauntlet = ctx.mode === 'daily' ? generateDailyGauntlet(ctx.rng) : null;
